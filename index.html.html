@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precifica Fácil</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,Arial,sans-serif}
+body{background:linear-gradient(135deg,#6A1B9A,#8E24AA,#AB47BC);min-height:100vh;color:#333}
+header{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);padding:30px;text-align:center;color:#fff}
+.container{max-width:1200px;margin:auto;padding:25px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:20px}
+.card,.box{background:#fff;border-radius:20px;padding:20px;box-shadow:0 5px 15px rgba(0,0,0,.15)}
+.dashboard{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:25px}
+button{background:#E91E63;color:#fff;border:none;padding:10px 15px;border-radius:10px;cursor:pointer;margin:5px}
+input,select{width:100%;padding:10px;margin:8px 0;border:2px solid #ddd;border-radius:10px}
+.resultado{margin-top:10px;padding:10px;background:#F3E5F5;border-radius:10px}
+.dark{background:#121212!important;color:white}
+.dark .card,.dark .box{background:#1E1E1E;color:white}
+.dark h2{color:#ff69b4}
+.dark header{background:#1A1A1A}
+.dark nav{background:#000}
+.dark .resultado{background:#2A2A2A;color:white}
+.dark input,.dark select{background:#333;color:white;border-color:#555}
+@media(max-width:768px){.dashboard{grid-template-columns:1fr}}
+
+.botao-ia{
+display:inline-block;
+background:#E91E63;
+color:white;
+padding:18px 30px;
+border-radius:50px;
+text-decoration:none;
+font-size:20px;
+font-weight:bold;
+margin:20px 0;
+}
+.instrucoes{margin-top:20px}
+.secao-custos{margin-top:18px;padding:14px;border:1px solid #ead7ef;border-radius:14px;background:#fcf8fd}
+.secao-custos h3{margin-bottom:8px}
+.linha-item{display:grid;grid-template-columns:1.3fr .8fr 1fr auto;gap:8px;align-items:center;margin:8px 0}
+.linha-item input{margin:0;min-width:0}
+.linha-item button{margin:0;white-space:nowrap}
+.lista-custo{list-style:none;padding:0}
+.lista-custo li{padding:8px 0;border-bottom:1px solid #eee}
+.resumo-custos{margin-top:10px;padding:10px;background:#f3e5f5;border-radius:10px}
+@media(max-width:650px){.linha-item{grid-template-columns:1fr 1fr}.linha-item input:first-child{grid-column:1/-1}.linha-item button{grid-column:1/-1}}
+.dark .secao-custos{background:#252025;border-color:#514151}
+.dark .resumo-custos{background:#2a2a2a;color:white}
+.aviso-privacidade{
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:6px 10px;background:#fff;padding:11px 18px;text-align:center;
+  color:#4a3b50;font-size:14px;line-height:1.5;border-bottom:1px solid #eadcf0;
+}
+.aviso-privacidade strong{font-weight:600}
+.autosave-opcao{display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer}
+.autosave-opcao input{width:auto;margin:0;accent-color:#8E24AA}
+#statusSalvamento{font-size:12px;opacity:.8}
+.dark .aviso-privacidade{background:#242024;color:#f4eaf7;border-color:#514151}
+@media(max-width:650px){.aviso-privacidade{font-size:13px;padding:10px 14px}}
+
+
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+</head>
+<body autocomplete="off">
+
+<div id="boasVindas" class="aviso-privacidade" role="note" aria-label="Aviso sobre privacidade">
+  <strong>🔒 Um cuidado importante com seus dados</strong>
+  <span>As informações preenchidas são utilizadas para facilitar sua experiência na plataforma. Para evitar possíveis perdas decorrentes de imprevistos no navegador ou dispositivo, recomendamos salvar uma cópia por meio das opções de exportação em PDF ou Excel. Você também pode ativar o salvamento automático neste navegador.</span>
+  <label class="autosave-opcao"><input id="ativarSalvamento" type="checkbox"> Salvar automaticamente neste navegador</label>
+  <small id="statusSalvamento" aria-live="polite">Salvamento automático desativado.</small>
+</div>
+
+<header>
+<h1>📊 Precifica Fácil</h1>
+<p>Preço justo, gestão inteligente e crescimento sustentável</p>
+</header>
+
+<nav style="background:#4A148C;padding:15px;text-align:center;">
+<a href="#" style="color:white;margin:10px;">Dashboard</a>
+<a href="#" style="color:white;margin:10px;">Precificação</a>
+<a href="#" style="color:white;margin:10px;">Financeiro</a>
+<a href="#" style="color:white;margin:10px;">Aprendizado</a>
+</nav>
+
+<div class="container">
+<div class="dashboard">
+<div class="box"><h3>💰 Saldo</h3><p id="saldoDashboard">R$ 0,00</p></div>
+<div class="box"><h3>📈 Receitas</h3><p id="receitasTotal">R$ 0,00</p></div>
+<div class="box"><h3>📉 Despesas</h3><p id="despesasTotal">R$ 0,00</p></div>
+</div>
+
+<button id="btnTema" onclick="alternarTema()">🌙 Modo Escuro</button>
+<button onclick="exportarExcel()">📊 Exportar planilha Excel</button>
+<button onclick="window.print()">📄 Exportar PDF</button>
+<button onclick="limparDados()">🗑 Limpar Dados</button>
+
+<div class="grid">
+<div class="card">
+<h2>💲 Calculadora de Precificação</h2>
+ <p>Informe quantos produtos deseja fazer e os custos usados nesse lote.</p>
+ <label for="nomeProduto">Nome do produto</label>
+ <input id="nomeProduto" type="text" placeholder="Ex.: Caneca personalizada">
+ <label for="quantidadeLote">Quantidade de produtos que deseja fazer</label>
+ <input id="quantidadeLote" type="number" min="1" step="1" value="1" placeholder="Ex.: 20">
+ <div class="secao-custos">
+   <h3>🧵 Materiais utilizados</h3>
+   <p>Informe o item, a quantidade usada e o custo por unidade de medida.</p>
+   <div class="linha-item">
+     <input id="materialNome" placeholder="Item (ex.: tecido)" aria-label="Nome do material">
+     <input id="materialQtd" type="number" min="0" step="any" placeholder="Quantidade usada" aria-label="Quantidade usada">
+     <input id="materialCusto" type="number" min="0" step="any" placeholder="Custo por unidade (R$)" aria-label="Custo por unidade">
+     <button type="button" onclick="adicionarMaterial()">Adicionar</button>
+   </div>
+   <ul id="listaMateriais" class="lista-custo"></ul>
+   <div class="resumo-custos">Total dos materiais: <strong id="totalMateriais">R$ 0,00</strong></div>
+ </div>
+ <div class="secao-custos">
+   <h3>🧾 Outros custos</h3>
+   <p>Adicione custos extras do lote, como embalagem, entrega ou energia.</p>
+   <div class="linha-item">
+     <input id="outroNome" placeholder="Descrição do custo" aria-label="Descrição do custo">
+     <input id="outroValor" type="number" min="0" step="any" placeholder="Valor total (R$)" aria-label="Valor do custo">
+     <button type="button" onclick="adicionarOutroCusto()">Adicionar custo</button>
+   </div>
+   <ul id="listaOutrosCustos" class="lista-custo"></ul>
+   <div class="resumo-custos">Total de outros custos: <strong id="totalOutrosCustos">R$ 0,00</strong></div>
+ </div>
+ <div class="secao-custos">
+   <h3>⚙️ Custos e margem</h3>
+   <label for="mao">Mão de obra total do lote (R$)</label>
+   <input id="mao" type="number" min="0" step="any" placeholder="Mão de obra">
+   <label for="despesas">Outras despesas do lote (R$)</label>
+   <input id="despesas" type="number" min="0" step="any" placeholder="Despesas">
+   <label for="impostos">Impostos (%)</label>
+   <input id="impostos" type="number" min="0" step="any" placeholder="Impostos (%)">
+   <label for="lucro">Lucro desejado (%)</label>
+   <input id="lucro" type="number" min="0" step="any" placeholder="Lucro (%)">
+ </div>
+ <button onclick="calcular()">Calcular Preço</button>
+ <div class="resultado" id="resultado"></div>
+</div>
+
+<div class="card">
+<h2>💰 Controle de Caixa</h2>
+<input id="movimento" placeholder="Descrição">
+<input id="valor" type="number" placeholder="Valor">
+<button onclick="adicionarReceita()">Adicionar Receita</button>
+<button onclick="adicionarDespesa()">Adicionar Despesa</button>
+<ul id="lista"></ul>
+</div>
+
+<div class="card">
+<h2>🤖 Pesquisa de preços com IA</h2>
+<p>Esta ferramenta foi pensada para mulheres que trabalham com economia solidária. Informe onde você vende e quais produtos oferece para receber uma análise do comércio na sua região, conhecer os preços praticados por outras pessoas e identificar os diferenciais dos produtos e das vendedoras locais.</p>
+
+<a href="https://chat.openai.com/" target="_blank" class="botao-ia">
+🤖 Analisar minha região com a IA
+</a>
+
+<div class="instrucoes">
+<h3>Preencha os dados abaixo no texto, copie e envie para a IA:</h3>
+<textarea readonly rows="25" style="width:100%;padding:15px;border-radius:10px;">
+Sou uma mulher que trabalha com economia solidária e quero entender melhor o mercado em que vendo meus produtos.
+
+Ajude-me a conhecer como funciona a venda de produtos na região onde atuo. Pesquise, quando houver informações públicas disponíveis, os preços praticados por outras pessoas que vendem produtos iguais ou semelhantes aos meus.
+
+Com base nos dados que vou informar:
+1. Explique como funciona a venda desse tipo de produto na feira, cidade e região indicadas.
+2. Identifique os preços encontrados para produtos iguais ou semelhantes e compare com os meus preços atuais.
+3. Mostre quais são os diferenciais dos produtos e das pessoas que vendem na região, como variedade, qualidade, apresentação, personalização, atendimento e formas de divulgação.
+4. Explique o que pode fazer um produto se destacar e quais oportunidades posso aproveitar.
+5. Apresente uma análise simples e sugestões práticas que considerem a realidade da economia solidária.
+
+DADOS PARA A ANÁLISE:
+
+- Feira onde vendo meus produtos:
+- Cidade:
+- Bairro ou região onde estou vendendo:
+- Produtos que vendo:
+- Preços atuais dos meus produtos:
+
+Não invente informações sobre feiras, vendedores, concorrentes ou preços. Sempre que possível, apresente as fontes e os links consultados. Se não encontrar informações suficientes sobre a região, explique essa limitação e não substitua dados reais por suposições.
+
+Faça uma análise clara e acessível, considerando o contexto do comércio local e da economia solidária.</textarea>
+</div>
+</div>
+
+<div class="card">
+<h2>📚 Área de Aprendizado</h2>
+<select onchange="mostrarDica(this.value)">
+<option value="">Escolha um tema</option>
+<option value="financeiro">Gestão Financeira</option>
+<option value="marketing">Marketing</option>
+<option value="precificacao">Precificação</option>
+</select>
+<div class="resultado" id="dica"></div>
+</div>
+</div>
+</div>
+
+<footer style="margin-top:40px;padding:24px 20px;text-align:center;background:#4A148C;color:white;line-height:1.7;">
+<strong>Precifica Fácil</strong><br>
+Gestão Financeira • Marketing • Precificação
+<p style="margin:12px auto 6px;max-width:760px;font-size:14px;">Este site ainda está em construção e melhorias. Sua opinião é muito importante para nós! Se tiver alguma dúvida, sugestão de melhoria, reclamação ou quiser compartilhar qualquer comentário, entre em contato pelo e-mail:</p>
+<a href="mailto:precificador.facil@gmail.com" style="color:#fff;text-decoration:underline;font-weight:600;">precificador.facil@gmail.com</a>
+</footer>
+
+<script>
+let saldo=0, receitas=0, despesasTotal=0;
+let materiais=[], outrosCustos=[], maoDeObra=[];
+const moeda = valor => valor.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+function atualizarDashboard(){
+document.getElementById('saldoDashboard').innerText='R$ '+saldo.toFixed(2);
+document.getElementById('receitasTotal').innerText='R$ '+receitas.toFixed(2);
+document.getElementById('despesasTotal').innerText='R$ '+despesasTotal.toFixed(2);
+}
+
+const CHAVE_AUTOSAVE = 'precificaFacil_dados_v1';
+const CHAVE_AUTOSAVE_ATIVO = 'precificaFacil_autosave_ativo';
+let restaurandoDados = false;
+let ignorarProximoClique = false;
+
+function coletarEstado(){
+  const campos = {};
+  document.querySelectorAll('input:not([type="checkbox"]), select, textarea').forEach(campo=>{
+    if(campo.id) campos[campo.id] = campo.value;
+  });
+  return {
+    campos, saldo, receitas, despesasTotal,
+    materiais, outrosCustos, maoDeObra,
+    listaMovimentos: document.getElementById('lista')?.innerHTML || '',
+    resultado: document.getElementById('resultado')?.innerHTML || '',
+    dica: document.getElementById('dica')?.innerHTML || '',
+    temaEscuro: document.body.classList.contains('dark')
+  };
+}
+function salvarAutomaticamente(){
+  if(restaurandoDados) return;
+  const ativo = document.getElementById('ativarSalvamento')?.checked;
+  const status = document.getElementById('statusSalvamento');
+  if(!ativo){
+    try{ localStorage.removeItem(CHAVE_AUTOSAVE); }catch(e){}
+    if(status) status.textContent='Salvamento automático desativado.';
+    return;
+  }
+  try{
+    localStorage.setItem(CHAVE_AUTOSAVE, JSON.stringify(coletarEstado()));
+    if(status) status.textContent='Seus dados estão sendo salvos neste navegador.';
+  }catch(e){
+    if(status) status.textContent='Não foi possível salvar automaticamente. Recomendamos exportar uma cópia.';
+  }
+}
+function restaurarDadosSalvos(){
+  const ativar = document.getElementById('ativarSalvamento');
+  try{ ativar.checked = localStorage.getItem(CHAVE_AUTOSAVE_ATIVO)==='true'; }catch(e){}
+  if(!ativar.checked){
+    document.getElementById('statusSalvamento').textContent='Salvamento automático desativado.';
+    return;
+  }
+  try{
+    const salvo=localStorage.getItem(CHAVE_AUTOSAVE);
+    if(!salvo) return;
+    const estado=JSON.parse(salvo);
+    restaurandoDados=true;
+    Object.entries(estado.campos||{}).forEach(([id,valor])=>{
+      const campo=document.getElementById(id); if(campo) campo.value=valor;
+    });
+    saldo=Number(estado.saldo)||0; receitas=Number(estado.receitas)||0; despesasTotal=Number(estado.despesasTotal)||0;
+    materiais=Array.isArray(estado.materiais)?estado.materiais:[];
+    outrosCustos=Array.isArray(estado.outrosCustos)?estado.outrosCustos:[];
+    maoDeObra=Array.isArray(estado.maoDeObra)?estado.maoDeObra:[];
+    renderizarMateriais(); renderizarOutrosCustos(); renderizarMaoDeObra(); atualizarDashboard();
+    document.getElementById('lista').innerHTML=estado.listaMovimentos||'';
+    document.getElementById('resultado').innerHTML=estado.resultado||'';
+    document.getElementById('dica').innerHTML=estado.dica||'';
+    if(estado.temaEscuro) document.body.classList.add('dark');
+    document.getElementById('btnTema').innerText=estado.temaEscuro?'☀️ Modo Claro':'🌙 Modo Escuro';
+    document.getElementById('statusSalvamento').textContent='Dados anteriores recuperados deste navegador.';
+  }catch(e){
+    document.getElementById('statusSalvamento').textContent='Não foi possível recuperar os dados salvos.';
+  }finally{ restaurandoDados=false; }
+}
+
+document.addEventListener('input',salvarAutomaticamente);
+document.addEventListener('change',salvarAutomaticamente);
+document.addEventListener('click',()=>{ if(ignorarProximoClique){ignorarProximoClique=false;return;} setTimeout(salvarAutomaticamente,0); });
+document.getElementById('ativarSalvamento').addEventListener('change',function(){
+  try{ localStorage.setItem(CHAVE_AUTOSAVE_ATIVO,this.checked?'true':'false'); }catch(e){}
+  if(this.checked){ salvarAutomaticamente(); }
+  else{ try{localStorage.removeItem(CHAVE_AUTOSAVE);}catch(e){} document.getElementById('statusSalvamento').textContent='Salvamento automático desativado. Os dados já salvos foram removidos deste navegador.'; }
+});
+
+function adicionarMaterial(){
+ const nome=document.getElementById('materialNome').value.trim();
+ const qtd=Number(document.getElementById('materialQtd').value);
+ const custo=Number(document.getElementById('materialCusto').value);
+ if(!nome || document.getElementById('materialQtd').value==='' || !Number.isFinite(qtd) || qtd<=0 ||
+    document.getElementById('materialCusto').value==='' || !Number.isFinite(custo) || custo<0)
+   return alert('Informe o nome, uma quantidade maior que zero e o custo por unidade.');
+ materiais.push({nome,qtd,custo});
+ renderizarMateriais();
+ document.getElementById('materialNome').value='';
+ document.getElementById('materialQtd').value='';
+ document.getElementById('materialCusto').value='';
+}
+function removerMaterial(indice){materiais.splice(indice,1);renderizarMateriais();}
+function renderizarMateriais(){
+ const lista=document.getElementById('listaMateriais');
+ lista.innerHTML='';
+ materiais.forEach((item,index)=>{
+   const li=document.createElement('li');
+   li.appendChild(document.createTextNode(`${item.nome} — ${item.qtd} × ${moeda(item.custo)} = ${moeda(item.qtd*item.custo)} `));
+   const btn=document.createElement('button');btn.type='button';btn.textContent='Remover';
+   btn.onclick=()=>removerMaterial(index);li.appendChild(btn);lista.appendChild(li);
+ });
+ document.getElementById('totalMateriais').textContent=moeda(materiais.reduce((s,x)=>s+x.qtd*x.custo,0));
+}
+function adicionarOutroCusto(){
+ const nome=document.getElementById('outroNome').value.trim();
+ const valor=Number(document.getElementById('outroValor').value);
+ if(!nome || document.getElementById('outroValor').value==='' || !Number.isFinite(valor) || valor<0)
+   return alert('Informe a descrição e um valor igual ou maior que zero.');
+ outrosCustos.push({nome,valor});
+ renderizarOutrosCustos();
+ document.getElementById('outroNome').value='';
+ document.getElementById('outroValor').value='';
+}
+function removerOutroCusto(indice){outrosCustos.splice(indice,1);renderizarOutrosCustos();}
+function renderizarOutrosCustos(){
+ const lista=document.getElementById('listaOutrosCustos');
+ lista.innerHTML='';
+ outrosCustos.forEach((item,index)=>{
+   const li=document.createElement('li');
+   li.appendChild(document.createTextNode(`${item.nome} — ${moeda(item.valor)} `));
+   const btn=document.createElement('button');btn.type='button';btn.textContent='Remover';
+   btn.onclick=()=>removerOutroCusto(index);li.appendChild(btn);lista.appendChild(li);
+ });
+ document.getElementById('totalOutrosCustos').textContent=moeda(outrosCustos.reduce((s,x)=>s+x.valor,0));
+}
+function adicionarMaoDeObra(){
+  const nome=document.getElementById('maoNome').value.trim();
+  const valorCampo=document.getElementById('maoValor').value;
+  const valor=Number(valorCampo);
+  if(!nome || valorCampo==='' || !Number.isFinite(valor) || valor<0)
+    return alert('Informe a descrição e um valor igual ou maior que zero.');
+  maoDeObra.push({nome,valor});
+  renderizarMaoDeObra();
+  document.getElementById('maoNome').value='';
+  document.getElementById('maoValor').value='';
+}
+function removerMaoDeObra(indice){maoDeObra.splice(indice,1);renderizarMaoDeObra();}
+function renderizarMaoDeObra(){
+  const lista=document.getElementById('listaMaoDeObra');
+  lista.innerHTML='';
+  maoDeObra.forEach((item,index)=>{
+    const li=document.createElement('li');
+    li.appendChild(document.createTextNode(`${item.nome} — ${moeda(item.valor)} `));
+    const btn=document.createElement('button');btn.type='button';btn.textContent='Remover';
+    btn.onclick=()=>removerMaoDeObra(index);li.appendChild(btn);lista.appendChild(li);
+  });
+  document.getElementById('totalMaoDeObra').textContent=moeda(maoDeObra.reduce((s,x)=>s+x.valor,0));
+}
+function calcular(){
+ const lote=Number(document.getElementById('quantidadeLote').value);
+ const maoTotal=maoDeObra.reduce((s,x)=>s+x.valor,0);
+ const despesasLote=Number(document.getElementById('despesas').value)||0;
+ const impostos=Number(document.getElementById('impostos').value)||0;
+ const lucro=Number(document.getElementById('lucro').value)||0;
+ if(!Number.isInteger(lote)||lote<1)return alert('Informe uma quantidade de produtos maior que zero.');
+ if([maoTotal,despesasLote,impostos,lucro].some(v=>v<0))return alert('Os custos e percentuais não podem ser negativos.');
+ const materiaisTotal=materiais.reduce((s,x)=>s+x.qtd*x.custo,0);
+ const outrosTotal=outrosCustos.reduce((s,x)=>s+x.valor,0);
+ const custoLote=materiaisTotal+outrosTotal+maoTotal+despesasLote;
+ const custoUnidade=custoLote/lote;
+ const precoUnitario=custoUnidade*(1+impostos/100)*(1+lucro/100);
+ const totalVenda=precoUnitario*lote;
+ const nomeProduto=document.getElementById('nomeProduto').value.trim()||'Produto não informado';
+ document.getElementById('resultado').innerHTML=
+   `<p>Produto:</p><h2>${nomeProduto}</h2>
+   <p>Quantidade do lote informada:</p><h2>${lote} produto(s)</h2>
+   <p>Custo dos materiais: <strong>${moeda(materiaisTotal)}</strong></p>
+   <p>Outros custos: <strong>${moeda(outrosTotal)}</strong></p>
+   <p>Mão de obra: <strong>${moeda(maoTotal)}</strong></p>
+   <p>Outras despesas: <strong>${moeda(despesasLote)}</strong></p>
+   <p>Custo total do lote: <strong>${moeda(custoLote)}</strong></p>
+   <p>Custo por produto: <strong>${moeda(custoUnidade)}</strong></p>
+   <p>Preço sugerido por produto: <strong>${moeda(precoUnitario)}</strong></p>
+   <p>Valor total de venda do lote: <strong>${moeda(totalVenda)}</strong></p>`;
+}
+function adicionarReceita(){
+let desc=movimento.value, valor=+document.getElementById('valor').value||0;
+if(!desc||valor<=0)return alert('Preencha os campos.');
+saldo+=valor; receitas+=valor;
+lista.innerHTML+=`<li>➕ ${desc} - R$ ${valor.toFixed(2)}</li>`;
+atualizarDashboard();
+movimento.value=''; document.getElementById('valor').value='';
+}
+
+function adicionarDespesa(){
+let desc=movimento.value, valor=+document.getElementById('valor').value||0;
+if(!desc||valor<=0)return alert('Preencha os campos.');
+saldo-=valor; despesasTotal+=valor;
+lista.innerHTML+=`<li>➖ ${desc} - R$ ${valor.toFixed(2)}</li>`;
+atualizarDashboard();
+movimento.value=''; document.getElementById('valor').value='';
+}
+
+function analisar(){
+let meu=+precoMeu.value||0, conc=+precoConc.value||0;
+analise.innerText= meu<conc?'Seu preço está abaixo da concorrência.':(meu>conc?'Seu preço está acima da concorrência.':'Seu preço está igual ao da concorrência.');
+}
+
+function mostrarDica(v){
+const dicas={
+financeiro:'Controle receitas e despesas, mantenha reserva e analise resultados mensalmente.',
+marketing:'Use redes sociais, conteúdo útil, parcerias e anúncios para atrair clientes.',
+precificacao:'Some custos, despesas, impostos e lucro para definir preços sustentáveis.'
+};
+dica.innerText=dicas[v]||'';
+}
+
+function limparDados(){
+ if(confirm("Deseja apagar todos os dados preenchidos e reiniciar o processo?")){
+  saldo=0; receitas=0; despesasTotal=0;
+  materiais=[]; outrosCustos=[]; maoDeObra=[];
+  document.getElementById('lista').innerHTML='';
+  [
+   'nomeProduto','quantidadeLote','materialNome','materialQtd','materialCusto',
+   'outroNome','outroValor','mao','despesas','impostos','lucro','movimento','valor','precoMeu','precoConc'
+  ].forEach(id=>{
+   const campo=document.getElementById(id);
+   if(campo) campo.value = id==='quantidadeLote' ? '1' : '';
+  });
+  document.getElementById('resultado').innerHTML='';
+  document.getElementById('dica').innerHTML='';
+  renderizarMateriais();
+  renderizarOutrosCustos();
+  atualizarDashboard();
+  ignorarProximoClique=true;
+  try{localStorage.removeItem(CHAVE_AUTOSAVE);}catch(e){}
+  document.getElementById('resultado').innerHTML='';
+  document.getElementById('statusSalvamento').textContent=document.getElementById('ativarSalvamento').checked?'Dados apagados. O salvamento automático continuará disponível para os próximos registros.':'Salvamento automático desativado.';
+  alert('Tudo foi apagado. Você já pode começar novamente!');
+ }
+}
+
+
+
+function alternarTema(){
+document.body.classList.toggle('dark');
+document.getElementById('btnTema').innerText=
+document.body.classList.contains('dark')?'☀️ Modo Claro':'🌙 Modo Escuro';
+}
+
+async function exportarExcel(){
+  if(typeof ExcelJS==='undefined'){
+    alert('Não foi possível carregar o gerador de planilhas. Verifique sua conexão com a internet e tente novamente.');
+    return;
+  }
+
+  const nomeProduto=document.getElementById('nomeProduto').value.trim()||'Produto não informado';
+  const lote=Math.max(1,Number(document.getElementById('quantidadeLote').value)||1);
+  const materiaisTotal=materiais.reduce((s,x)=>s+x.qtd*x.custo,0);
+  const maoTotal=maoDeObra.reduce((s,x)=>s+x.valor,0);
+  const outrosTotal=outrosCustos.reduce((s,x)=>s+x.valor,0);
+  const despesasLote=Number(document.getElementById('despesas').value)||0;
+  const impostos=Number(document.getElementById('impostos').value)||0;
+  const lucro=Number(document.getElementById('lucro').value)||0;
+  const custoLote=materiaisTotal+maoTotal+outrosTotal+despesasLote;
+  const custoUnidade=custoLote/lote;
+  const precoUnitario=custoUnidade*(1+impostos/100)*(1+lucro/100);
+
+  const wb=new ExcelJS.Workbook();
+  wb.creator='Precifica Fácil';
+  wb.subject='Planilha de precificação e dashboard financeiro';
+  wb.title='Precifica Fácil';
+  wb.xlsx.calculation={fullCalcOnLoad:true,forceFullCalc:true};
+  const ws=wb.addWorksheet('Precificação',{
+    views:[{state:'frozen',ySplit:8,showGridLines:false}]
+  });
+
+  const roxo='6A1B9A', roxoClaro='EDE1F3', rosa='FCE4EC';
+  const cinza='D9D9D9', cinzaClaro='F2F2F2', branco='FFFFFF', texto='333333';
+  const moneyFmt='"R$" #,##0.00';
+  const numberFmt='#,##0.##';
+
+  ws.columns=[
+    {width:34},{width:20},{width:24},{width:22}
+  ];
+
+  function faixa(titulo, row){
+    ws.mergeCells(row,1,row,4);
+    const c=ws.getCell(row,1);
+    c.value=titulo;
+    c.font={bold:true,size:12,color:{argb:'FF'+texto}};
+    c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+cinza}};
+    c.alignment={vertical:'middle',horizontal:'left'};
+    ws.getRow(row).height=23;
+  }
+  function cabecalho(row, labels){
+    labels.forEach((label,i)=>{
+      const c=ws.getCell(row,i+1);
+      c.value=label;
+      c.font={bold:true,italic:true,color:{argb:'FF'+texto}};
+      c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE6E6E6'}};
+      c.alignment={vertical:'middle',horizontal:i===0?'left':'center',wrapText:true};
+      c.border={bottom:{style:'thin',color:{argb:'FFB7B7B7'}}};
+    });
+    ws.getRow(row).height=25;
+  }
+  function zebra(row, endCol=4){
+    for(let col=1;col<=endCol;col++){
+      const c=ws.getCell(row,col);
+      c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+(row%2===0?cinzaClaro:branco)}};
+      c.font={color:{argb:'FF'+texto}};
+      c.alignment={vertical:'middle',horizontal:col===1?'left':'right'};
+      c.border={bottom:{style:'hair',color:{argb:'FFE0E0E0'}}};
+    }
+  }
+  function total(row,label,col,formula){
+    ws.getCell(row, col-1).value=label;
+    ws.getCell(row, col).value={formula};
+    for(let c=1;c<=4;c++){
+      const cell=ws.getCell(row,c);
+      cell.font={bold:true,color:{argb:'FF'+texto}};
+      cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE2D5EA'}};
+      cell.border={top:{style:'thin',color:{argb:'FF'+roxo}}};
+    }
+    ws.getCell(row,col).numFmt=moneyFmt;
+  }
+
+  ws.mergeCells('A1:D1');
+  ws.getCell('A1').value='PRECIFICA FÁCIL — PLANILHA DE PRECIFICAÇÃO';
+  ws.getCell('A1').font={bold:true,size:15,color:{argb:'FF'+branco}};
+  ws.getCell('A1').fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+roxo}};
+  ws.getCell('A1').alignment={vertical:'middle',horizontal:'left'};
+  ws.getRow(1).height=32;
+
+  faixa('DADOS DO PRODUTO',3);
+  ws.getCell('A4').value='Nome do produto';
+  ws.getCell('B4').value=nomeProduto;
+  ws.getCell('A5').value='Quantidade do lote';
+  ws.getCell('B5').value=lote;
+  [4,5].forEach(r=>{
+    for(let c=1;c<=4;c++){
+      const cell=ws.getCell(r,c);
+      cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+(r%2===0?cinzaClaro:branco)}};
+      cell.border={bottom:{style:'hair',color:{argb:'FFE0E0E0'}}};
+    }
+    ws.getCell(r,1).font={bold:true,italic:true};
+    ws.getCell(r,2).font={bold:r===4};
+  });
+  ws.getCell('B5').numFmt=numberFmt;
+
+  // Materiais: valores importados do site + linhas livres com fórmulas prontas.
+  faixa('MATERIAIS UTILIZADOS',7);
+  cabecalho(8,['Material','Quantidade usada','Custo por unidade (R$)','Custo total (R$)']);
+  const matStart=9;
+  materiais.forEach((m,i)=>{
+    const r=matStart+i;
+    ws.getCell(r,1).value=m.nome;
+    ws.getCell(r,2).value=m.qtd;
+    ws.getCell(r,3).value=m.custo;
+    ws.getCell(r,4).value={formula:`IF(OR(B${r}="",C${r}=""),0,B${r}*C${r})`};
+    zebra(r);
+  });
+  const matBlankStart=matStart+materiais.length;
+  const matEnd=matBlankStart+19;
+  for(let r=matBlankStart;r<=matEnd;r++){
+    ws.getCell(r,4).value={formula:`IF(OR(B${r}="",C${r}=""),0,B${r}*C${r})`};
+    zebra(r);
+  }
+  for(let r=matStart;r<=matEnd;r++){
+    ws.getCell(r,2).numFmt=numberFmt;
+    ws.getCell(r,3).numFmt=moneyFmt;
+    ws.getCell(r,4).numFmt=moneyFmt;
+  }
+  const matTotalRow=matEnd+1;
+  total(matTotalRow,'TOTAL DOS MATERIAIS',4,`SUM(D${matStart}:D${matEnd})`);
+
+  // Mão de obra em linhas individuais.
+  const laborTitle=matTotalRow+2;
+  faixa('MÃO DE OBRA',laborTitle);
+  const laborHead=laborTitle+1;
+  cabecalho(laborHead,['Etapa / descrição','Valor total (R$)']);
+  const laborStart=laborHead+1;
+  maoDeObra.forEach((m,i)=>{
+    const r=laborStart+i;
+    ws.getCell(r,1).value=m.nome;
+    ws.getCell(r,2).value=m.valor;
+    zebra(r,2);
+  });
+  const laborBlankStart=laborStart+maoDeObra.length;
+  const laborEnd=laborBlankStart+19;
+  for(let r=laborBlankStart;r<=laborEnd;r++){ws.getCell(r,2).value=0;zebra(r,2);}
+  for(let r=laborStart;r<=laborEnd;r++) ws.getCell(r,2).numFmt=moneyFmt;
+  const laborTotalRow=laborEnd+1;
+  ws.getCell(laborTotalRow,1).value='TOTAL DA MÃO DE OBRA';
+  ws.getCell(laborTotalRow,2).value={formula:`SUM(B${laborStart}:B${laborEnd})`};
+  for(let c=1;c<=4;c++){
+    ws.getCell(laborTotalRow,c).font={bold:true};
+    ws.getCell(laborTotalRow,c).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE2D5EA'}};
+    ws.getCell(laborTotalRow,c).border={top:{style:'thin',color:{argb:'FF'+roxo}}};
+  }
+  ws.getCell(laborTotalRow,2).numFmt=moneyFmt;
+
+  // Outros custos em linhas individuais.
+  const otherTitle=laborTotalRow+2;
+  faixa('OUTROS CUSTOS',otherTitle);
+  const otherHead=otherTitle+1;
+  cabecalho(otherHead,['Descrição','Valor total (R$)']);
+  const otherStart=otherHead+1;
+  outrosCustos.forEach((item,i)=>{
+    const r=otherStart+i;
+    ws.getCell(r,1).value=item.nome;
+    ws.getCell(r,2).value=item.valor;
+    zebra(r,2);
+  });
+  const otherBlankStart=otherStart+outrosCustos.length;
+  const otherEnd=otherBlankStart+19;
+  for(let r=otherBlankStart;r<=otherEnd;r++){ws.getCell(r,2).value=0;zebra(r,2);}
+  for(let r=otherStart;r<=otherEnd;r++) ws.getCell(r,2).numFmt=moneyFmt;
+  const otherTotalRow=otherEnd+1;
+  ws.getCell(otherTotalRow,1).value='TOTAL DE OUTROS CUSTOS';
+  ws.getCell(otherTotalRow,2).value={formula:`SUM(B${otherStart}:B${otherEnd})`};
+  for(let c=1;c<=4;c++){
+    ws.getCell(otherTotalRow,c).font={bold:true};
+    ws.getCell(otherTotalRow,c).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFE2D5EA'}};
+    ws.getCell(otherTotalRow,c).border={top:{style:'thin',color:{argb:'FF'+roxo}}};
+  }
+  ws.getCell(otherTotalRow,2).numFmt=moneyFmt;
+
+  // Resumo e fórmulas vinculadas às tabelas editáveis.
+  const summaryTitle=otherTotalRow+2;
+  faixa('RESUMO DA PRECIFICAÇÃO',summaryTitle);
+  const s=summaryTitle+1;
+  const summaryRows=[
+    ['Outras despesas do lote (R$)',despesasLote],
+    ['Impostos (%)',impostos],
+    ['Lucro desejado (%)',lucro],
+    ['Custo total do lote',{formula:`D${matTotalRow}+B${laborTotalRow}+B${otherTotalRow}+B${s}`}],
+    ['Custo por produto',{formula:`IFERROR(B${s+3}/B5,0)`}],
+    ['Preço sugerido por produto',{formula:`B${s+4}*(1+B${s+1}/100)*(1+B${s+2}/100)`}],
+    ['Valor total de venda do lote',{formula:`B${s+5}*B5`}]
+  ];
+  summaryRows.forEach((item,i)=>{
+    const r=s+i;
+    ws.getCell(r,1).value=item[0];
+    ws.getCell(r,2).value=item[1];
+    for(let c=1;c<=4;c++){
+      ws.getCell(r,c).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+(i%2===0?cinzaClaro:branco)}};
+      ws.getCell(r,c).border={bottom:{style:'hair',color:{argb:'FFE0E0E0'}}};
+    }
+    ws.getCell(r,1).font={bold:i>=3};
+    ws.getCell(r,2).font={bold:i>=3,color:{argb:'FF'+(i>=5?'C2185B':texto)}};
+    if(i===0||i>=3) ws.getCell(r,2).numFmt=moneyFmt;
+    else ws.getCell(r,2).numFmt='0.00"%"';
+  });
+  ws.mergeCells(s+8,1,s+8,4);
+  ws.getCell(s+8,1).value='DICA: preencha as linhas vazias das tabelas para acrescentar novos itens. Os totais e o resumo são atualizados pelas fórmulas.';
+  ws.getCell(s+8,1).font={italic:true,color:{argb:'FF666666'},size:10};
+  ws.getCell(s+8,1).alignment={wrapText:true,vertical:'middle'};
+  ws.getRow(s+8).height=30;
+
+  // Bordas discretas, impressão e visualização limpa.
+  ws.eachRow(row=>row.eachCell(cell=>{
+    if(!cell.border || !cell.border.bottom){
+      cell.border={...(cell.border||{}),bottom:{style:'hair',color:{argb:'FFE3E3E3'}}};
+    }
+    cell.alignment={...(cell.alignment||{}),vertical:'middle'};
+  }));
+  ws.pageSetup={orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:ws.PAPERSIZE_A4};
+  ws.headerFooter={oddFooter:'&LPRECIFICA FÁCIL&C&Página &P de &N'};
+
+  // Aba Dashboard.
+  const dash=wb.addWorksheet('Dashboard',{views:[{showGridLines:false}]});
+  dash.columns=[{width:34},{width:20},{width:22},{width:22},{width:27},{width:25}];
+  dash.mergeCells('A1:F1');
+  dash.getCell('A1').value='DASHBOARD FINANCEIRO';
+  dash.getCell('A1').font={bold:true,size:16,color:{argb:'FF'+branco}};
+  dash.getCell('A1').fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+roxo}};
+  dash.getCell('A1').alignment={vertical:'middle'};
+  dash.getRow(1).height=34;
+  dash.addRow([]);
+  const metricsHead=dash.addRow(['INDICADORES','VALOR']);
+  metricsHead.font={bold:true,color:{argb:'FF'+texto}};
+  metricsHead.eachCell(c=>c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+cinza}});
+  [['Saldo',saldo],['Receitas',receitas],['Despesas',despesasTotal]].forEach((v,i)=>{
+    const r=dash.addRow(v);
+    r.getCell(2).numFmt=moneyFmt;
+    r.eachCell(c=>c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+(i%2===0?cinzaClaro:branco)}});
+  });
+  dash.addRow([]);
+  const prodHead=dash.addRow(['PRODUTO','QUANTIDADE','CUSTO DO LOTE','CUSTO UNITÁRIO','PREÇO SUGERIDO','VENDA ESTIMADA']);
+  prodHead.font={bold:true,color:{argb:'FF'+texto},size:10};
+  prodHead.eachCell(c=>{c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+cinza}};c.alignment={wrapText:true,vertical:'middle'};});
+  prodHead.height=32;
+  const productRow=dash.addRow([nomeProduto,lote,custoLote,custoUnidade,precoUnitario,precoUnitario*lote]);
+  productRow.eachCell((c,i)=>{if(i>=3)c.numFmt=moneyFmt;c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+roxoClaro}};c.font={bold:true};});
+  dash.addRow([]);
+  dash.mergeCells('A10:F10');
+  dash.getCell('A10').value='Os valores desta aba refletem os dados registrados no site no momento da exportação.';
+  dash.getCell('A10').font={italic:true,color:{argb:'FF666666'}};
+
+  const buffer=await wb.xlsx.writeBuffer();
+  const blob=new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='Precifica_Facil_Dashboard.xlsx';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+// Recupera os dados somente se a pessoa tiver ativado essa opção.
+restaurarDadosSalvos();
+</script>
+</body>
+</html>
