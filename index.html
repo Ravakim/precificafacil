@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Precifica Fácil</title>
+<meta name="theme-color" content="#6A1B9A">
+<meta name="description" content="Precifica Fácil: precificação, gestão financeira e aprendizado para pequenos negócios.">
+<link rel="manifest" href="/precificafacil/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/precificafacil/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/precificafacil/icons/icon-192.png">
+
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,Arial,sans-serif}
 body{background:linear-gradient(135deg,#6A1B9A,#8E24AA,#AB47BC);min-height:100vh;color:#333}
@@ -60,6 +66,15 @@ margin:20px 0;
 @media(max-width:650px){.aviso-privacidade{font-size:13px;padding:10px 14px}}
 
 
+
+.botao-instalar{
+  display:inline-block;background:#fff;color:#6A1B9A;border:2px solid #fff;
+  padding:11px 20px;border-radius:999px;font-weight:700;font-size:15px;
+  cursor:pointer;margin-top:16px;box-shadow:0 3px 10px rgba(0,0,0,.15)
+}
+.botao-instalar:hover{background:#F3E5F5}
+.dark .botao-instalar{background:#E1BEE7;color:#31113f;border-color:#E1BEE7}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
@@ -75,6 +90,9 @@ margin:20px 0;
 <header>
 <h1>📊 Precifica Fácil</h1>
 <p>Preço justo, gestão inteligente e crescimento sustentável</p>
+<button id="btnInstalarApp" type="button" class="botao-instalar" aria-label="Instalar Precifica Fácil">
+  📲 Instalar aplicativo
+</button>
 </header>
 
 <nav style="background:#4A148C;padding:15px;text-align:center;">
@@ -719,5 +737,52 @@ async function exportarExcel(){
 // Recupera os dados somente se a pessoa tiver ativado essa opção.
 restaurarDadosSalvos();
 </script>
+
+<script>
+(() => {
+  let eventoInstalacao = null;
+  const botao = document.getElementById('btnInstalarApp');
+  if (!botao) return;
+
+  const instrucoes = () => {
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (ios) {
+      alert('Para instalar no iPhone/iPad:\n1. Abra este site no Safari.\n2. Toque no botão Compartilhar.\n3. Escolha “Adicionar à Tela de Início”.\n4. Confirme em “Adicionar”.');
+    } else {
+      alert('Para instalar:\n• No Chrome, toque no menu ⋮ e escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.\n• Se a opção não aparecer, atualize o Chrome e tente novamente mais tarde.');
+    }
+  };
+
+  window.addEventListener('beforeinstallprompt', (evento) => {
+    evento.preventDefault();
+    eventoInstalacao = evento;
+    botao.textContent = '📲 Instalar aplicativo';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    eventoInstalacao = null;
+    botao.textContent = '✓ Aplicativo instalado';
+    botao.disabled = true;
+  });
+
+  botao.addEventListener('click', async () => {
+    if (!eventoInstalacao) {
+      instrucoes();
+      return;
+    }
+    eventoInstalacao.prompt();
+    await eventoInstalacao.userChoice;
+    eventoInstalacao = null;
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/precificafacil/service-worker.js')
+        .catch((erro) => console.warn('Não foi possível registrar o modo aplicativo:', erro));
+    });
+  }
+})();
+</script>
+
 </body>
 </html>

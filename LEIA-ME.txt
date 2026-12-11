@@ -1,0 +1,21 @@
+PRECIFICA FÁCIL — PACOTE PWA
+
+Arquivos:
+- index.html: versão do site com botão de instalação e registro do Service Worker.
+- manifest.json: identidade e configurações do aplicativo.
+- service-worker.js: cache básico da página para abertura offline após o primeiro acesso.
+- icons/: ícones do aplicativo.
+
+COMO PUBLICAR NO GITHUB PAGES
+1. Abra o repositório GitHub que publica https://ravakim.github.io/precificafacil/
+2. Na raiz do repositório (mesma pasta onde está o index.html atual), substitua o index.html pelo deste pacote.
+3. Envie também manifest.json, service-worker.js e a pasta icons inteira, mantendo exatamente esses nomes e caminhos.
+4. Faça commit das alterações e aguarde o GitHub Pages atualizar.
+5. Abra o site pelo Chrome no Android. O botão “Instalar aplicativo” aparecerá no cabeçalho. Se o Chrome não oferecer o aviso automático, use o menu ⋮ > “Instalar aplicativo” ou “Adicionar à tela inicial”.
+6. No iPhone/iPad, abra pelo Safari > Compartilhar > Adicionar à Tela de Início.
+
+IMPORTANTE
+- O pacote usa os caminhos absolutos /precificafacil/ porque o site está em um repositório de projeto no GitHub Pages.
+- A instalação não publica o app na Play Store; ela cria um app instalável pelo navegador.
+- O cache offline guarda a estrutura principal do site. A exportação Excel depende da biblioteca ExcelJS carregada pela internet.
+- Dados salvos no localStorage permanecem vinculados ao navegador/dispositivo; a instalação não sincroniza dados entre aparelhos.
